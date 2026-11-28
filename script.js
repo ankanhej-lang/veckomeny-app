@@ -130,7 +130,8 @@ function getRecentMeals() {
     return mealHistory.flat();
 }
 
-function saveCurrentWeekToHistory() {
+function saveCurrentWeekToHistory()
+ {
 
     if (weeklyMeals.length === 0) {
         return;
@@ -149,6 +150,7 @@ function saveCurrentWeekToHistory() {
     }
 
     saveHistory();
+    renderHistory();
 }
 
 /* =======================
@@ -590,3 +592,57 @@ if (
     renderWeek();
 
 }
+
+function renderHistory() {
+
+    const container =
+        document.getElementById(
+            "historyContainer"
+        );
+
+    container.innerHTML = "";
+
+    if (mealHistory.length === 0) {
+
+        container.innerHTML = `
+            <div class="history-week">
+                Ingen historik ännu
+            </div>
+        `;
+
+        return;
+    }
+
+    mealHistory.forEach(
+        (week, index) => {
+
+        container.innerHTML += `
+
+            <div class="history-week">
+
+                <div class="history-title">
+
+                    Vecka ${mealHistory.length - index}
+
+                </div>
+
+                ${week.map(meal => `
+
+                    <div class="history-item">
+
+                        • ${meal}
+
+                    </div>
+
+                `).join("")}
+
+            </div>
+
+        `;
+    });
+}
+
+renderManager();
+renderFavorites();
+renderHistory();
+
