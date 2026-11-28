@@ -3,7 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Veckomeny</title>
 
     <link rel="stylesheet" href="style.css">
@@ -13,40 +15,65 @@
 
     <div class="container">
 
-    <h1>🍽️ Veckomeny</h1>
+        <h1>🍽️ Veckomeny</h1>
 
-    <button class="generate-btn"
+        <button
+            class="generate-week-btn"
             onclick="generateMeals()">
-        🎲 Generera ny vecka
-    </button>
 
-    <div id="mealList"></div>
+            ⟳ Generera vecka
 
-</div>
+        </button>
 
-    <div class="bottom-button" onclick="toggleSheet()">
-        ✏️ Editera måltider
+        <div id="mealList"></div>
+
     </div>
 
-    <div class="bottom-sheet" id="sheet">
+    <div
+        class="bottom-button"
+        onclick="toggleSheet()">
+
+        ✏️ Editera måltider
+
+    </div>
+
+    <div
+        class="bottom-sheet"
+        id="sheet">
 
         <div class="sheet-header">
 
             <h2>Editera måltider</h2>
 
-            <button class="close-btn" onclick="closeSheet()">
+            <button
+                class="close-btn"
+                onclick="closeSheet()">
+
                 ✕
+
             </button>
 
         </div>
 
         <div class="handle"></div>
 
+        <!-- FAVORITER -->
+
         <h3 class="section-title">
             ⭐ Favoriter
         </h3>
 
         <div id="favoriteMeals"></div>
+
+        <!-- HISTORIK -->
+
+        <h3 class="section-title">
+            📅 Tidigare veckor
+        </h3>
+
+        <div id="historyContainer"></div>
+
+        <!-- ALLA MÅLTIDER -->
 
         <h3 class="section-title">
             🍽️ Alla måltider
@@ -59,8 +86,11 @@
                 id="newMeal"
                 placeholder="Lägg till ny måltid">
 
-            <button onclick="addMeal()">
+            <button
+                onclick="addMeal()">
+
                 ➕
+
             </button>
 
         </div>
