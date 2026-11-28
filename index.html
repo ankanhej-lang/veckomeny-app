@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veckomeny</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+    <h1>🍽️ Veckomeny</h1>
+
+    <button class="generate-btn"
+            onclick="generateMeals()">
+        🎲 Generera ny vecka
+    </button>
+
+    <div id="mealList"></div>
+
+</div>
+
+    <div class="bottom-button" onclick="toggleSheet()">
+        ✏️ Editera måltider
+    </div>
+
+    <div class="bottom-sheet" id="sheet">
+
+        <div class="sheet-header">
+
+            <h2>Editera måltider</h2>
+
+            <button class="close-btn" onclick="closeSheet()">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="handle"></div>
+
+        <h3 class="section-title">
+            ⭐ Favoriter
+        </h3>
+
+        <div id="favoriteMeals"></div>
+
+        <h3 class="section-title">
+            🍽️ Alla måltider
+        </h3>
+
+        <div class="input-row">
+
+            <input
+                type="text"
+                id="newMeal"
+                placeholder="Lägg till ny måltid">
+
+            <button onclick="addMeal()">
+                ➕
+            </button>
+
+        </div>
+
+        <div id="mealManager"></div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
