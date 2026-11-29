@@ -14,52 +14,56 @@ let meals = [
     { name: "Tacogratäng", category: "kött" },
     { name: "Hamburgare", category: "kött" },
     { name: "Köttfärssås", category: "kött" },
-    { name: "Potatis och köttbullar", category: "kött" },
+    { name: "Köttbullar", category: "kött" },
     { name: "Salsiccia med pasta", category: "kött" },
     { name: "Schnitzel", category: "kött" },
     { name: "Falukorv med pasta", category: "kött" },
     { name: "Korv med makaroner", category: "kött" },
-   
+    { name: "Carbonara", category: "kött" },
+    { name: "Raggmunk med fläsk", category: "kött" },
 
-    { name: "Lax med Potatis", category: "fisk" },
+
+    { name: "Lax med potatis", category: "fisk" },
     { name: "Pannerad fisk", category: "fisk" },
-    { name: "Torks i äggsås", category: "fisk" },
+    { name: "Torsk i äggsås", category: "fisk" },
     { name: "Fiskbullar", category: "fisk" },
+    { name: "Fiskpinnar", category: "fisk" },
 
     { name: "Kyckling Curry", category: "kyckling" },
-     { name: "Pannerad kyckling", category: "kött" },
+    { name: "Pannerad kyckling", category: "kyckling" },
+    { name: "Bjudkyckling", category: "kyckling" },
 
-    { name: "Pannakaka", category: "vegetarisk" },
-    
-   
-   
-   
+    { name: "Pannkaka", category: "vegetarisk" },
+
+
+
+
 
 ];
 
 let customMeals =
-JSON.parse(
-    localStorage.getItem("customMeals")
-) || [];
+    JSON.parse(
+        localStorage.getItem("customMeals")
+    ) || [];
 
 customMeals.forEach(meal => {
     meals.push(meal);
 });
 
 let favorites =
-JSON.parse(
-    localStorage.getItem("favorites")
-) || [];
+    JSON.parse(
+        localStorage.getItem("favorites")
+    ) || [];
 
 let weeklyMeals =
-JSON.parse(
-    localStorage.getItem("weeklyMeals")
-) || [];
+    JSON.parse(
+        localStorage.getItem("weeklyMeals")
+    ) || [];
 
 let mealHistory =
-JSON.parse(
-    localStorage.getItem("mealHistory")
-) || [];
+    JSON.parse(
+        localStorage.getItem("mealHistory")
+    ) || [];
 
 /* =======================
    SPARA
@@ -112,7 +116,7 @@ function saveCustomMeals() {
     const customOnly =
         meals.filter(
             meal =>
-            !defaults.includes(meal.name)
+                !defaults.includes(meal.name)
         );
 
     localStorage.setItem(
@@ -130,28 +134,7 @@ function getRecentMeals() {
     return mealHistory.flat();
 }
 
-function saveCurrentWeekToHistory()
- {
 
-    if (weeklyMeals.length === 0) {
-        return;
-    }
-
-    mealHistory.unshift(
-        weeklyMeals.map(
-            item => item.meal
-        )
-    );
-
-    if (mealHistory.length > 4) {
-
-        mealHistory.pop();
-
-    }
-
-    saveHistory();
-    renderHistory();
-}
 
 /* =======================
    MÅLTIDSVAL
@@ -160,7 +143,8 @@ function saveCurrentWeekToHistory()
 function getBalancedMeal(
     recentMeals,
     counts,
-    limits
+    limits,
+    usedMeals = []
 ) {
 
     let availableMeals =
@@ -168,6 +152,14 @@ function getBalancedMeal(
 
             if (
                 recentMeals.includes(
+                    meal.name
+                )
+            ) {
+                return false;
+            }
+
+            if (
+                usedMeals.includes(
                     meal.name
                 )
             ) {
@@ -187,14 +179,39 @@ function getBalancedMeal(
 
     if (availableMeals.length === 0) {
 
-        availableMeals = meals;
+        availableMeals =
+            meals.filter(
+                meal =>
+                    !usedMeals.includes(
+                        meal.name
+                    )
+            );
 
     }
 
-    return availableMeals[
+    const weightedMeals = [];
+
+    availableMeals.forEach(meal => {
+
+        weightedMeals.push(meal);
+
+        if (
+            favorites.includes(
+                meal.name
+            )
+        ) {
+
+            weightedMeals.push(meal);
+            weightedMeals.push(meal);
+
+        }
+
+    });
+
+    return weightedMeals[
         Math.floor(
             Math.random() *
-            availableMeals.length
+            weightedMeals.length
         )
     ];
 }
@@ -205,7 +222,7 @@ function getBalancedMeal(
 
 function generateMeals() {
 
-    saveCurrentWeekToHistory();
+
 
     const recentMeals =
         getRecentMeals();
@@ -228,22 +245,32 @@ function generateMeals() {
 
     };
 
+    const usedMeals = [];
+
     if (weeklyMeals.length === 0) {
 
         weeklyMeals = [];
 
-        days.forEach(day => {
+        const upcomingDays =
+            getUpcomingDays();
+
+        upcomingDays.forEach(day => {
+
 
             const meal =
                 getBalancedMeal(
                     recentMeals,
                     counts,
-                    limits
+                    limits,
+                    usedMeals
                 );
 
             counts[
                 meal.category
             ]++;
+            usedMeals.push(
+                meal.name
+            );
 
             weeklyMeals.push({
 
@@ -266,7 +293,8 @@ function generateMeals() {
                     getBalancedMeal(
                         recentMeals,
                         counts,
-                        limits
+                        limits,
+                        usedMeals
                     );
 
                 item.meal =
@@ -278,6 +306,9 @@ function generateMeals() {
                 counts[
                     meal.category
                 ]++;
+                usedMeals.push(
+                    meal.name
+                );
 
             }
         });
@@ -304,7 +335,7 @@ function renderWeek() {
     weeklyMeals.forEach(
         (item, index) => {
 
-        mealList.innerHTML += `
+            mealList.innerHTML += `
 
         <div class="meal-card ${item.locked ? 'locked' : ''}">
 
@@ -345,7 +376,7 @@ function renderWeek() {
 
         `;
 
-    });
+        });
 }
 
 /* =======================
@@ -374,12 +405,54 @@ function regenerateDay(index) {
         return;
     }
 
-    const randomMeal =
-        meals[
-            Math.floor(
-                Math.random() *
-                meals.length
+    const usedMeals =
+        weeklyMeals
+            .filter((item, i) =>
+                i !== index
             )
+            .map(item =>
+                item.meal
+            );
+
+    let availableMeals =
+        meals.filter(
+            meal =>
+                !usedMeals.includes(
+                    meal.name
+                )
+        );
+
+    if (
+        availableMeals.length === 0
+    ) {
+        return;
+    }
+
+    const weightedMeals = [];
+
+    availableMeals.forEach(meal => {
+
+        weightedMeals.push(meal);
+
+        if (
+            favorites.includes(
+                meal.name
+            )
+        ) {
+
+            weightedMeals.push(meal);
+            weightedMeals.push(meal);
+
+        }
+
+    });
+
+    const randomMeal =
+        weightedMeals[
+        Math.floor(
+            Math.random() *
+            weightedMeals.length
+        )
         ];
 
     weeklyMeals[index].meal =
@@ -392,6 +465,7 @@ function regenerateDay(index) {
 
     renderWeek();
 }
+
 
 /* =======================
    FAVORITER
@@ -407,9 +481,9 @@ function toggleMealFavorite(
     ) {
 
         favorites =
-        favorites.filter(
-            m => m !== meal
-        );
+            favorites.filter(
+                m => m !== meal
+            );
 
         element.textContent =
             "☆";
@@ -466,29 +540,29 @@ function renderManager() {
     meals.forEach(
         (meal, index) => {
 
-        const favorite =
-            favorites.includes(
-                meal.name
-            );
+            const favorite =
+                favorites.includes(
+                    meal.name
+                );
 
-        manager.innerHTML += `
+            manager.innerHTML += `
 
         <div class="manage-item">
 
             <span class="meal-name">
 
-                ${meal.name}
+               ${getCategoryEmoji(meal.category)}
+${meal.name}
 
             </span>
 
             <div class="meal-actions">
 
                 <span
-                    class="star ${
-                        favorite
-                        ? "favorite"
-                        : ""
-                    }"
+                    class="star ${favorite
+                    ? "favorite"
+                    : ""
+                }"
 
                     onclick="toggleMealFavorite(this,'${meal.name}')">
 
@@ -510,7 +584,7 @@ function renderManager() {
 
         `;
 
-    });
+        });
 }
 
 /* =======================
@@ -524,15 +598,33 @@ function addMeal() {
             "newMeal"
         );
 
+    const category =
+        document.getElementById(
+            "mealCategory"
+        );
+
     const value =
         input.value.trim();
 
     if (!value) return;
 
+    if (
+        meals.some(
+            meal =>
+                meal.name.toLowerCase() ===
+                value.toLowerCase()
+        )
+    ) {
+        alert(
+            "Den här rätten finns redan."
+        );
+        return;
+    }
+
     meals.push({
 
         name: value,
-        category: "kött"
+        category: category.value
 
     });
 
@@ -578,20 +670,7 @@ function closeSheet() {
    START
 ======================= */
 
-renderManager();
-renderFavorites();
 
-if (
-    weeklyMeals.length === 0
-) {
-
-    generateMeals();
-
-} else {
-
-    renderWeek();
-
-}
 
 function renderHistory() {
 
@@ -614,19 +693,19 @@ function renderHistory() {
     }
 
     mealHistory.forEach(
-        (week, index) => {
+        historyWeek => {
 
-        container.innerHTML += `
+            container.innerHTML += `
 
             <div class="history-week">
 
                 <div class="history-title">
 
-                    Vecka ${mealHistory.length - index}
+                    📅 Vecka ${historyWeek.week}
 
                 </div>
 
-                ${week.map(meal => `
+                ${historyWeek.meals.map(meal => `
 
                     <div class="history-item">
 
@@ -639,10 +718,232 @@ function renderHistory() {
             </div>
 
         `;
-    });
+        });
 }
 
+function getCategoryEmoji(category) {
+
+    switch (category) {
+
+        case "kött":
+            return "🥩";
+
+        case "kyckling":
+            return "🍗";
+
+        case "fisk":
+            return "🐟";
+
+        case "vegetarisk":
+            return "🌱";
+
+        default:
+            return "🍽️";
+    }
+}
+
+function toggleHistory() {
+
+    const wrapper =
+        document.getElementById(
+            "historyWrapper"
+        );
+
+    const arrow =
+        document.getElementById(
+            "historyArrow"
+        );
+
+    wrapper.classList.toggle(
+        "history-visible"
+    );
+
+    if (
+        wrapper.classList.contains(
+            "history-visible"
+        )
+    ) {
+
+        arrow.textContent = "▲";
+
+    } else {
+
+        arrow.textContent = "▼";
+
+    }
+}
+
+function finalizeWeek() {
+
+    if (weeklyMeals.length === 0) {
+        return;
+    }
+
+    if (
+        mealHistory.length > 0 &&
+        mealHistory[0].week ===
+        getWeekNumber(new Date())
+    ) {
+
+        showToast(
+            `👍 Vecka ${
+                getWeekNumber(new Date())
+            } är redan sparad`
+        );
+
+        return;
+    }
+
+    mealHistory.unshift({
+
+        week: getWeekNumber(
+            new Date()
+        ),
+
+        meals: weeklyMeals.map(
+            item => item.meal
+        )
+
+    });
+
+    if (mealHistory.length > 4) {
+
+        mealHistory.pop();
+
+    }
+
+    saveHistory();
+
+    renderHistory();
+
+    document.getElementById(
+        "saveWeekBtn"
+    ).textContent =
+        `👍 Sparad för vecka ${
+            getWeekNumber(new Date())
+        }`;
+}
+
+function showToast(message) {
+
+    const toast =
+        document.getElementById(
+            "toast"
+        );
+
+    toast.textContent =
+        message;
+
+    toast.classList.add(
+        "show"
+    );
+
+    setTimeout(() => {
+
+        toast.classList.remove(
+            "show"
+        );
+
+    }, 2500);
+}
+
+function getWeekNumber(date) {
+
+    const d = new Date(date);
+
+    d.setHours(0, 0, 0, 0);
+
+    d.setDate(
+        d.getDate() + 4 -
+        (d.getDay() || 7)
+    );
+
+    const yearStart =
+        new Date(
+            d.getFullYear(),
+            0,
+            1
+        );
+
+    const weekNo =
+        Math.ceil(
+            ((((d - yearStart) / 86400000) + 1) / 7)
+        );
+
+    return weekNo;
+}
+
+function renderCurrentDate() {
+
+    const today =
+        new Date();
+
+    const dayNames = [
+        "Söndag",
+        "Måndag",
+        "Tisdag",
+        "Onsdag",
+        "Torsdag",
+        "Fredag",
+        "Lördag"
+    ];
+
+    document.getElementById(
+        "weekNumber"
+    ).textContent =
+        `📅 Vecka ${getWeekNumber(today)}`;
+
+    document.getElementById(
+        "todayName"
+    ).textContent =
+        dayNames[today.getDay()];
+}
+
+function getUpcomingDays() {
+
+    const weekDays = [
+        "Söndag",
+        "Måndag",
+        "Tisdag",
+        "Onsdag",
+        "Torsdag",
+        "Fredag",
+        "Lördag"
+    ];
+
+    const today =
+        new Date().getDay();
+
+    const upcomingDays = [];
+
+    for (let i = 1; i <= 7; i++) {
+
+        upcomingDays.push(
+            weekDays[
+            (today + i) % 7
+            ]
+        );
+    }
+
+    return upcomingDays;
+}
+
+renderCurrentDate();
 renderManager();
 renderFavorites();
 renderHistory();
+
+if (
+    weeklyMeals.length === 0
+) {
+
+    generateMeals();
+
+} else {
+
+    renderWeek();
+
+}
+
+
 

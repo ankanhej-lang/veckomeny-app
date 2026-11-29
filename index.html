@@ -2,14 +2,22 @@
 <html lang="sv">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
     <title>Veckomeny</title>
 
+
+    </div>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
+
+
+
 
 <body>
 
@@ -17,37 +25,46 @@
 
         <h1>🍽️ Veckomeny</h1>
 
-        <button
-            class="generate-week-btn"
-            onclick="generateMeals()">
+        <div class="week-info">
+
+            <div id="weekNumber"></div>
+
+            <div id="todayName"></div>
+
+        </div>
+
+        <button class="generate-week-btn" onclick="generateMeals()">
 
             ⟳ Generera vecka
 
         </button>
 
+
+
         <div id="mealList"></div>
+        <button id="saveWeekBtn" class="save-week-btn" onclick="finalizeWeek()">
+
+            ✅ Spara för veckan
+
+        </button>
+
 
     </div>
 
-    <div
-        class="bottom-button"
-        onclick="toggleSheet()">
+
+    <div class="bottom-button" onclick="toggleSheet()">
 
         ✏️ Editera måltider
 
     </div>
 
-    <div
-        class="bottom-sheet"
-        id="sheet">
+    <div class="bottom-sheet" id="sheet">
 
         <div class="sheet-header">
 
             <h2>Editera måltider</h2>
 
-            <button
-                class="close-btn"
-                onclick="closeSheet()">
+            <button class="close-btn" onclick="closeSheet()">
 
                 ✕
 
@@ -67,11 +84,23 @@
 
         <!-- HISTORIK -->
 
-        <h3 class="section-title">
-            📅 Tidigare veckor
-        </h3>
+        <div class="history-toggle" onclick="toggleHistory()">
 
-        <div id="historyContainer"></div>
+            <span>
+                📅 Tidigare veckor
+            </span>
+
+            <span id="historyArrow">
+                ▼
+            </span>
+
+        </div>
+
+        <div id="historyWrapper" class="history-hidden">
+
+            <div id="historyContainer"></div>
+
+        </div>
 
         <!-- ALLA MÅLTIDER -->
 
@@ -81,16 +110,30 @@
 
         <div class="input-row">
 
-            <input
-                type="text"
-                id="newMeal"
-                placeholder="Lägg till ny måltid">
+            <input type="text" id="newMeal" placeholder="Lägg till ny måltid">
 
-            <button
-                onclick="addMeal()">
+            <select id="mealCategory">
 
+                <option value="kött">
+                    🥩 Kött
+                </option>
+
+                <option value="kyckling">
+                    🍗 Kyckling
+                </option>
+
+                <option value="fisk">
+                    🐟 Fisk
+                </option>
+
+                <option value="vegetarisk">
+                    🌱 Vegetarisk
+                </option>
+
+            </select>
+
+            <button onclick="addMeal()">
                 ➕
-
             </button>
 
         </div>
@@ -98,6 +141,7 @@
         <div id="mealManager"></div>
 
     </div>
+    <div id="toast" class="toast"></div>
 
     <script src="script.js"></script>
 
