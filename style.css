@@ -554,32 +554,39 @@ h1 {
 
     width: 100%;
 
-    background: #22c55e;
+     background:linear-gradient(
+        135deg,
+        #4f46e5,
+        #6366f1
+    );
 
-    color: white;
+    color:white;
 
-    border: none;
+    border:none;
 
-    border-radius: 18px;
+    border-radius:18px;
 
-    padding: 16px;
+    padding:16px;
 
-    margin-top: 10px;
+    margin-top:10px;
 
-    margin-bottom: 20px;
+    margin-bottom:20px;
 
-    font-size: 16px;
+    font-size:16px;
 
-    font-weight: 600;
+    font-weight:600;
 
-    cursor: pointer;
+    cursor:pointer;
 
-    transition: .2s;
+    box-shadow:
+        0 10px 25px rgba(99,102,241,.35);
+
+    transition:.2s;
 }
 
 .save-week-btn:hover {
 
-    background: #16a34a;
+     transform:translateY(-2px);
 }
 
 .save-week-btn:active {
