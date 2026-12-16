@@ -4,7 +4,25 @@
     box-sizing: border-box;
 }
 
+html,
 body {
+    touch-action: manipulation;
+}
+
+body {
+    color: #f9fafb;
+    font-family: -apple-system,
+                 BlinkMacSystemFont,
+                 sans-serif;
+    padding: 20px;
+    padding-bottom: 120px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
     background:
         linear-gradient(
             rgba(17,24,39,.88),
@@ -14,15 +32,8 @@ body {
 
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
 
-    color: #f9fafb;
-    font-family: -apple-system,
-                 BlinkMacSystemFont,
-                 sans-serif;
-
-    padding: 20px;
-    padding-bottom: 120px;
+    z-index: -1;
 }
 
 .container {
