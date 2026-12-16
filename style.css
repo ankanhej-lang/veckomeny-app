@@ -5,9 +5,22 @@
 }
 
 body {
-    background: #111827;
+    background:
+        linear-gradient(
+            rgba(17,24,39,.88),
+            rgba(17,24,39,.92)
+        ),
+        url("restaurant.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+
     color: #f9fafb;
-    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: -apple-system,
+                 BlinkMacSystemFont,
+                 sans-serif;
+
     padding: 20px;
     padding-bottom: 120px;
 }

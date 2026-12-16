@@ -60,6 +60,9 @@ let weeklyMeals =
         localStorage.getItem("weeklyMeals")
     ) || [];
 
+let savedWeek =
+    localStorage.getItem("weeklyMealsWeek");
+
 let mealHistory =
     JSON.parse(
         localStorage.getItem("mealHistory")
@@ -130,8 +133,9 @@ function saveCustomMeals() {
 ======================= */
 
 function getRecentMeals() {
-
-    return mealHistory.flat();
+    return mealHistory.flatMap(
+        week => week.meals
+    );
 }
 
 
@@ -222,30 +226,39 @@ function getBalancedMeal(
 
 function generateMeals() {
 
-
+    localStorage.setItem(
+        "weeklyMealsWeek",
+        getWeekNumber(new Date())
+    );
 
     const recentMeals =
         getRecentMeals();
 
     const limits = {
-
         fisk: 1,
         kött: 2,
         kyckling: 2,
         vegetarisk: 2
-
     };
 
     const counts = {
-
         fisk: 0,
         kött: 0,
         kyckling: 0,
         vegetarisk: 0
-
     };
 
     const usedMeals = [];
+
+    weeklyMeals.forEach(item => {
+        if (item.locked) {
+            usedMeals.push(item.meal);
+
+            if (counts[item.category] !== undefined) {
+                counts[item.category]++;
+            }
+        }
+    });
 
     if (weeklyMeals.length === 0) {
 
@@ -256,6 +269,32 @@ function generateMeals() {
 
         upcomingDays.forEach(day => {
 
+            const meal =
+                getBalancedMeal(
+                    recentMeals,
+                    counts,
+                    limits,
+                    usedMeals
+                );
+
+            counts[meal.category]++;
+            usedMeals.push(meal.name);
+
+            weeklyMeals.push({
+                day: day,
+                meal: meal.name,
+                category: meal.category,
+                locked: false
+            });
+        });
+
+    } else {
+
+        weeklyMeals.forEach(item => {
+
+            if (item.locked) {
+                return;
+            }
 
             const meal =
                 getBalancedMeal(
@@ -265,57 +304,15 @@ function generateMeals() {
                     usedMeals
                 );
 
-            counts[
-                meal.category
-            ]++;
-            usedMeals.push(
-                meal.name
-            );
+            item.meal = meal.name;
+            item.category = meal.category;
 
-            weeklyMeals.push({
-
-                day: day,
-                meal: meal.name,
-                category:
-                    meal.category,
-                locked: false
-
-            });
-        });
-
-    } else {
-
-        weeklyMeals.forEach(item => {
-
-            if (!item.locked) {
-
-                const meal =
-                    getBalancedMeal(
-                        recentMeals,
-                        counts,
-                        limits,
-                        usedMeals
-                    );
-
-                item.meal =
-                    meal.name;
-
-                item.category =
-                    meal.category;
-
-                counts[
-                    meal.category
-                ]++;
-                usedMeals.push(
-                    meal.name
-                );
-
-            }
+            counts[meal.category]++;
+            usedMeals.push(meal.name);
         });
     }
 
     saveWeek();
-
     renderWeek();
 }
 
@@ -927,7 +924,7 @@ function getUpcomingDays() {
 
     return upcomingDays;
 }
-
+checkForNewWeek();
 renderCurrentDate();
 renderManager();
 renderFavorites();
@@ -943,6 +940,25 @@ if (
 
     renderWeek();
 
+}
+
+function checkForNewWeek() {
+    const currentWeek =
+        getWeekNumber(new Date());
+
+    if (
+        String(savedWeek) !==
+        String(currentWeek)
+    ) {
+        weeklyMeals = [];
+
+        localStorage.setItem(
+            "weeklyMealsWeek",
+            currentWeek
+        );
+
+        saveWeek();
+    }
 }
 
 
