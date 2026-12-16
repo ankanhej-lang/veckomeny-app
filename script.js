@@ -962,4 +962,10 @@ function checkForNewWeek() {
 }
 
 
+localStorage.removeItem("weeklyMeals");
+localStorage.removeItem("weeklyMealsWeek");
+localStorage.removeItem("mealHistory");
+localStorage.removeItem("favorites");
+localStorage.removeItem("customMeals");
+
 
